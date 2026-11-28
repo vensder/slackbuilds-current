@@ -114,6 +114,8 @@ SlackBuild, except git snapshots (tarball only in Alien's build dir).
 | fabla | sbo | 1.4 | `REQUIRES="ntk"`: slv2 (and redland, rasqal, raptor) not needed, upstream needs only ntk, cairo, sndfile and lv2; `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (CMake 4, `cmake_minimum_required(VERSION 2.6)`) |
 | zynaddsubfx | alien | 3.0.6 | `patches/zynaddsubfx-3.0.6-mxml4.patch` (upstream PR #315, via Gentoo) for mxml 4 |
 | qmmp | alien | 2.4.2 | `SRCURL` moved to `files/qmmp/${VERSION%.*}/` |
+| geonkick | alien | 3.9.1 (Alien: 3.5.1) | VST3 options only when `/usr/include/vst3sdk` exists (no vst3sdk here, CMake would fail); docs `AUTHORS CHANGELOG.md`; LV2 in `/usr/lib64/lv2` |
+| rapidjson | alien | 1.1.0 | `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (CMake 4, `cmake_minimum_required(VERSION 2.8)`) |
 | carla | alien | 2.5.10 (Alien: 20241124 git snapshot) | default `VERSION=2.5.10`, `SRCURL` = GitHub tag tarball `v$VERSION` (saved as `carla-2.5.10.tar.gz`), git snapshot only for `VERSION=*git`/`HEAD`; built without MinGW-w64/wine |
 | surge-xt | alien | 1.3.4 | -DSURGE_SKIP_WERROR=ON (bundled LuaJIT/sqlite warnings break -Werror on GCC 16) |
 | calf | vensder | 0.90.9 (Alien: autotools build) | CMake build from GitHub tag tarball; seds for PKGDOCDIR (`config.h.cmake.in`) and gtk.rc `pixmap_path` (`gui/CMakeLists.txt`); `alien/calf` kept unchanged |
