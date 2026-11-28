@@ -35,6 +35,8 @@
 #              * Initial build.
 # 3.5.1-1:     25/jan/2025 by Eric Hameleers <alien@slackware.com>
 #              * Update.
+# 3.9.1-1:     28/nov/2026 by vensder
+#              * Update; VST3 only when /usr/include/vst3sdk exists.
 # 
 # Run 'sh geonkick.SlackBuild' to build a Slackware package.
 # The package (.t?z) and .txt file as well as build logs are created in /tmp .
@@ -43,12 +45,12 @@
 # -----------------------------------------------------------------------------
 
 PRGNAM=geonkick
-VERSION=${VERSION:-3.5.1}
+VERSION=${VERSION:-3.9.1}
 BUILD=${BUILD:-1}
 NUMJOBS=${NUMJOBS:-" -j$(nproc) "}
 TAG=${TAG:-alien}
 
-DOCS="LICENSE* NEWS.md README.md"
+DOCS="AUTHORS CHANGELOG.md LICENSE* NEWS.md README.md"
 
 # Where do we look for sources?
 SRCDIR=$(cd $(dirname $0); pwd)
@@ -158,8 +160,8 @@ sed -i src/standalone/CMakeLists.txt -e 's,share/man/,man/,'
 # Install library correctly:
 sed -i src/redkite/CMakeLists.txt -e 's,/lib),/lib'${LIBDIRSUFFIX}'),'
 
-# VST3 fails to compile on 32bit:
-if [ "${ARCH}" == "x86_64" ]; then
+# VST3 fails to compile on 32bit; it also needs the VST3 SDK (vst3sdk):
+if [ "${ARCH}" == "x86_64" -a -d /usr/include/vst3sdk ]; then
   VST3_OPTS=" \
     -DVST3_SDK_PATH=/usr/include/vst3sdk \
     -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF \
