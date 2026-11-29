@@ -37,6 +37,9 @@
 #              * Update.
 # 3.9.1-1:     28/nov/2026 by vensder
 #              * Update; VST3 only when /usr/include/vst3sdk exists.
+# 3.9.1-2:     29/nov/2026 by vensder
+#              * VST3 plugin built against a bundled VST3 SDK tag
+#                (build-time only); VST3=no skips it.
 # 
 # Run 'sh geonkick.SlackBuild' to build a Slackware package.
 # The package (.t?z) and .txt file as well as build logs are created in /tmp .
@@ -46,7 +49,7 @@
 
 PRGNAM=geonkick
 VERSION=${VERSION:-3.9.1}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 NUMJOBS=${NUMJOBS:-" -j$(nproc) "}
 TAG=${TAG:-alien}
 
@@ -62,6 +65,14 @@ OUTPUT=${OUTPUT:-/tmp}
 
 SOURCE="$SRCDIR/${PRGNAM}-${VERSION}.tar.gz"
 SRCURL="https://github.com/Geonkick-Synthesizer/${PRGNAM}/archive/refs/tags/v${VERSION}.tar.gz"
+
+# The VST3 plugin needs the VST3 SDK source tree at build time (nothing of
+# it gets installed). Made from a recursive clone of the tag, without .git,
+# doc and tutorials; unpacks to vst3sdk-$VST3SDK_TAG/ . VST3=no skips it:
+VST3=${VST3:-yes}
+VST3SDK_TAG=${VST3SDK_TAG:-v3.8.0_build_66}
+VST3SDK_GITURL=https://github.com/steinbergmedia/vst3sdk.git
+VST3SDK_SOURCE="$SRCDIR/vst3sdk-${VST3SDK_TAG}.tar.gz"
 
 ##
 ## --- with a little luck, you won't have to edit below this point --- ##
@@ -138,6 +149,23 @@ if ! [ -f ${SOURCE} ]; then
   fi
 fi
 
+# VST3 fails to compile on 32bit:
+[ "${ARCH}" == "x86_64" ] || VST3=no
+if [ "$VST3" == "yes" ]; then
+  [ -f $VST3SDK_SOURCE -o -w "$SRCDIR" ] || VST3SDK_SOURCE="$OUTPUT/$(basename $VST3SDK_SOURCE)"
+  if ! [ -f $VST3SDK_SOURCE ]; then
+    echo "Cloning VST3 SDK tag $VST3SDK_TAG with submodules..."
+    rm -rf $TMP/git-vst3sdk
+    mkdir -p $TMP/git-vst3sdk
+    git clone --depth 1 --branch $VST3SDK_TAG --recursive --shallow-submodules \
+      $VST3SDK_GITURL $TMP/git-vst3sdk/vst3sdk-$VST3SDK_TAG
+    tar -czf $VST3SDK_SOURCE --exclude=.git \
+      --exclude=vst3sdk-$VST3SDK_TAG/doc --exclude=vst3sdk-$VST3SDK_TAG/tutorials \
+      -C $TMP/git-vst3sdk vst3sdk-$VST3SDK_TAG
+    rm -rf $TMP/git-vst3sdk
+  fi
+fi
+
 if [ "$P1" == "--download" ]; then
   echo "Download complete."
   exit 0
@@ -160,10 +188,11 @@ sed -i src/standalone/CMakeLists.txt -e 's,share/man/,man/,'
 # Install library correctly:
 sed -i src/redkite/CMakeLists.txt -e 's,/lib),/lib'${LIBDIRSUFFIX}'),'
 
-# VST3 fails to compile on 32bit; it also needs the VST3 SDK (vst3sdk):
-if [ "${ARCH}" == "x86_64" -a -d /usr/include/vst3sdk ]; then
+if [ "$VST3" == "yes" ]; then
+  echo "Extracting the VST3 SDK..."
+  tar -xf $VST3SDK_SOURCE -C $TMP/tmp-$PRGNAM
   VST3_OPTS=" \
-    -DVST3_SDK_PATH=/usr/include/vst3sdk \
+    -DVST3_SDK_PATH=$TMP/tmp-$PRGNAM/vst3sdk-$VST3SDK_TAG \
     -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF \
     -DSMTG_ENABLE_VST3_HOSTING_EXAMPLES=OFF \
   "
