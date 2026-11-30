@@ -24,6 +24,7 @@ Usage: $0 [-t tree] [-cCdfinqv] [-V version] <package>
               ($REPO_DIR/<tree>; without -t, SBDIR=... overrides it)
   -a          all installed packages with the tree's build tag
               (alien, vensder, _SBo; override with PKGTAG=...) instead of <package>;
+              without -t (and SBDIR/PKGTAG/HOLD_FILE), all trees: $TREES;
               -a -c checks them all, -a -n -i upgrades them to newest upstream
   -c          check only: show versions (incl. upstream), do not build
   -C          clean up after each successful build: remove the package's
@@ -85,6 +86,11 @@ esac
 # -t wins over SBDIR/PKGTAG/HOLD_FILE left in the environment
 if [ $TREE_SET -eq 1 ]; then
     unset SBDIR PKGTAG HOLD_FILE
+fi
+# Trees handled by -a: all of them unless -t or SBDIR/PKGTAG/HOLD_FILE is set
+ALL_TREES=$TREE
+if [ $TREE_SET -eq 0 ] && [ -z "$SBDIR$PKGTAG$HOLD_FILE" ]; then
+    ALL_TREES=$TREES
 fi
 SBDIR=${SBDIR:-$REPO_DIR/$TREE}
 # Build tag of the packages handled by -a
@@ -561,8 +567,18 @@ fi
 # -a: every installed package whose build field ends with the tag (e.g. 1alien).
 # Names are what is left after stripping the version, arch and build fields.
 FAILED=()
-for p in $(ls "$PKGDB" | grep -E -- "-[0-9]+$(re_escape "$PKGTAG")\$" | rev | cut -d- -f4- | rev); do
-    process_pkg "$p" "" || FAILED+=("$p")
+for TREE in $ALL_TREES; do
+    if [ "$ALL_TREES" != "$TREE" ]; then
+        SBDIR=$REPO_DIR/$TREE
+        HOLD_FILE=$SBDIR/.hold
+        case $TREE in
+            sbo) PKGTAG=_SBo ;;
+            *)   PKGTAG=$TREE ;;
+        esac
+    fi
+    for p in $(ls "$PKGDB" | grep -E -- "-[0-9]+$(re_escape "$PKGTAG")\$" | rev | cut -d- -f4- | rev); do
+        process_pkg "$p" "" || FAILED+=("$p")
+    done
 done
 
 echo
