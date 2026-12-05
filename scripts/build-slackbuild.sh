@@ -162,7 +162,10 @@ sb_eval_var() {
             bash -n -c "$line" 2>/dev/null && eval "$line" 2>/dev/null
         done < <(awk -v v="$var" '
             $0 ~ "^" v "(\\[0\\])?=" { sub("^" v "\\[0\\]=", v "="); print; exit }
-            /^[A-Za-z_][A-Za-z0-9_]*=/ { print }' "$file")
+            /^[A-Za-z_][A-Za-z0-9_]*=/ { print; next }
+            # one-line conditional assignments, e.g. chromium:
+            # [ ${USE_UNGOOGLED} -ne 0 ] && SRCEXT="${SRCEXT}-ungoogled"
+            /^\[ [^;]* \] && [A-Za-z_][A-Za-z0-9_]*=/ && !/exit|\$\(|`/ { print }' "$file")
         printf '%s\n' "${!var}"
     )
 }
@@ -359,6 +362,26 @@ latest_upstream() {
     esac | sort -uV | tail -n1
 }
 
+# Latest Chromium for chromium.SlackBuild (the bucket listing of its SRCURL
+# site stops at 101.x). $1 = PRGNAM. An ungoogled build needs a matching
+# ungoogled-chromium tag (N.N.N.N-R), which can lag behind Chrome stable.
+chromium_upstream() {
+    case $1 in
+        *-ungoogled)
+            ungoogled_tags | sed 's/-[0-9]*$//' | sort -uV | tail -n1 ;;
+        *)
+            fetch "https://versionhistory.googleapis.com/v1/chrome/platforms/linux/channels/stable/versions?pageSize=1" \
+                | sed -nE 's/.*"version": *"([0-9]+(\.[0-9]+)*)".*/\1/p' | head -n1 ;;
+    esac
+}
+
+# ungoogled-chromium release tags: 158.0.8127.107-1
+ungoogled_tags() {
+    timeout 60 git ls-remote --tags --refs \
+        https://github.com/ungoogled-software/ungoogled-chromium.git 2>/dev/null \
+        | sed 's|.*refs/tags/||' | grep -E '^[0-9]+(\.[0-9]+){3}-[0-9]+$'
+}
+
 # Fallback: newest version known to repology.org (tracks most distros)
 repology_version() {
     fetch "https://repology.org/api/v1/project/$1" \
@@ -432,6 +455,8 @@ process_pkg() {
     sb_tree=${sb_tree:-$TREE}
 
     prgnam=$(sed -nE 's/^PRGNAM=//p' "$sb_file" | head -n1 | tr -d '"')
+    # PRGNAM=${SRCNAM}${SRCEXT} (chromium): resolve it like VERSION
+    case $prgnam in *'$'*) prgnam=$(sb_eval_var "$sb_file" PRGNAM "") ;; esac
     prgnam=${prgnam:-$pkg}
     sb_ver=$(sb_version "$sb_file")
     inst_ver=$(installed_version "$prgnam")
@@ -443,13 +468,19 @@ process_pkg() {
     if [ -z "$parent" ] && [ -n "$USER_VER" ]; then
         target=$USER_VER
     elif [ $NEWEST -eq 1 ] || [ $CHECK_ONLY -eq 1 ]; then
+        from="source site"
         if [ -n "$info_file" ]; then
             latest=$(latest_upstream "$(info_url_template "$info_file")")
+        elif [ "$pkg" = chromium ]; then
+            latest=$(chromium_upstream "$prgnam")
+            case $prgnam in
+                *-ungoogled) from="ungoogled-chromium tags" ;;
+                *) from="Chrome stable version history" ;;
+            esac
         else
             latest=$(latest_upstream "$(srcurl_template "$sb_file")")
             [ -n "$latest" ] || latest=$(gittag_upstream "$sb_file")
         fi
-        from="source site"
         if [ -z "$latest" ]; then
             latest=$(repology_version "$prgnam")
             from="repology.org"
@@ -526,6 +557,20 @@ process_pkg() {
     # SlackBuilds (e.g. git snapshots) behave differently when it is preset
     local -a run_env=()
     [ "$target" != "$sb_ver" ] && run_env=("VERSION=$target")
+    # chromium-ungoogled: the ungoogled patches must match VERSION
+    if [ "$target" != "$sb_ver" ] && [ "$pkg" = chromium ]; then
+        case $prgnam in
+            *-ungoogled)
+                local ugtag
+                ugtag=$(ungoogled_tags | grep -E "^$(re_escape "$target")-[0-9]+\$" | sort -V | tail -n1)
+                if [ -z "$ugtag" ]; then
+                    echo "ERROR: no ungoogled-chromium tag for $target yet (or USE_UNGOOGLED=0)"
+                    return 1
+                fi
+                run_env+=("UNGOOGLED=$ugtag")
+                ;;
+        esac
+    fi
     if [ $QUIET -eq 1 ]; then
         echo "Build log: $log (follow with: tail -f $log)"
         ( cd "$build_dir" && env "${run_env[@]}" bash "./$pkg.SlackBuild" ) > "$log" 2>&1
