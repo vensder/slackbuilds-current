@@ -1,0 +1,10 @@
+--- a/components/contextual_tasks/internal/BUILD.gn 2025-12-10 06:26:49.127994188 -0700
++++ b/components/contextual_tasks/internal/BUILD.gn 2025-12-10 06:28:13.918420093 -0700
+@@ -33,6 +33,7 @@
+     "//base",
+     "//components/contextual_tasks/internal/proto",
+     "//components/contextual_tasks/public",
++    "//third_party/re2",
+     "//components/favicon/core",
+     "//components/favicon_base",
+     "//components/history/core/browser",

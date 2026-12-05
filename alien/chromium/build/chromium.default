@@ -1,0 +1,7 @@
+# Default settings for chromium@SRCEXT@.
+# This file is sourced by /usr/bin/chromium@SRCEXT@
+export CHROME_VERSION_EXTRA="@BUILDER@"
+
+# Options to pass to chromium@SRCEXT@:
+#@CRFLAGS@=""
+
