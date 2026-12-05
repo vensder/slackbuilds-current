@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+         |-----handy-ruler------------------------------------------------------|
+m-flasher: m-flasher (firmware flasher for M-VAVE FM-1 and SMK-37)
+m-flasher:
+m-flasher: Back up, restore and reinstall the firmware of an M-VAVE FM-1 or
+m-flasher: SMK-37 Pro / Elite over USB, and install m-bootloader. It talks to
+m-flasher: the chip's built-in USB download mode, so it also works when the
+m-flasher: firmware on the unit is broken. A window and a command line.
+m-flasher:
+m-flasher: Run it as your user, not root (udev rule included).
+m-flasher:
+m-flasher: m-flasher home: https://github.com/jvitkauskas/m-flasher
+m-flasher:
