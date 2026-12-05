@@ -1,0 +1,142 @@
+#!/bin/bash
+
+# Slackware build script for M-Flasher
+#
+# Firmware backup and flasher for the M-VAVE FM-1 and SMK-37 (Rust, cargo).
+# Source: the GitHub tag tarball v$VERSION. The crates of Cargo.lock are
+# fetched once with "cargo vendor" (needs network) and saved next to this
+# script as m-flasher-$VERSION-vendor.tar.xz; builds after that are offline.
+# Needs rust >= 1.95 (egui/eframe 0.36).
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PRGNAM=m-flasher
+VERSION=${VERSION:-0.12.1}
+BUILD=${BUILD:-1}
+TAG=${TAG:-vensder}
+PKGTYPE=${PKGTYPE:-txz}
+
+SRCURL="https://github.com/jvitkauskas/m-flasher/archive/refs/tags/v${VERSION}.tar.gz"
+
+if [ -z "$ARCH" ]; then
+  case "$( uname -m )" in
+    i?86) ARCH=i586 ;;
+    arm*) ARCH=arm ;;
+       *) ARCH=$( uname -m ) ;;
+  esac
+fi
+
+if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
+  echo "$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
+  exit 0
+fi
+
+TMP=${TMP:-/tmp/build}
+PKG=$TMP/package-$PRGNAM
+OUTPUT=${OUTPUT:-/tmp}
+
+SOURCE=$CWD/$PRGNAM-$VERSION.tar.gz
+VENDOR=$CWD/$PRGNAM-$VERSION-vendor.tar.xz
+
+set -e
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+
+if ! [ -s $SOURCE ]; then
+  wget -nv -T 20 -O $SOURCE "$SRCURL" || { rm -f $SOURCE; exit 1; }
+fi
+
+cd $TMP
+rm -rf $PRGNAM-$VERSION
+tar xvf $SOURCE
+cd $PRGNAM-$VERSION
+chown -R root:root .
+find -L . \
+ \( -perm 777 -o -perm 775 -o -perm 750 -o -perm 711 -o -perm 555 \
+  -o -perm 511 \) -exec chmod 755 {} \; -o \
+ \( -perm 666 -o -perm 664 -o -perm 640 -o -perm 600 -o -perm 444 \
+  -o -perm 440 -o -perm 400 \) -exec chmod 644 {} \;
+
+# egui/eframe 0.36 need rust 1.95: say so before a long failing build
+RUSTVER=$(rustc --version | cut -d' ' -f2)
+if [ "$(printf '%s\n' 1.95.0 "$RUSTVER" | sort -V | head -n1)" != "1.95.0" ]; then
+  echo "rust $RUSTVER is too old: m-flasher $VERSION needs rust >= 1.95.0"
+  exit 1
+fi
+
+# Cargo keeps its downloads here, not in ~/.cargo
+export CARGO_HOME=$TMP/cargo-home-$PRGNAM
+rm -rf $CARGO_HOME
+
+# The crates of Cargo.lock, fetched once (network) and kept for rebuilds
+if ! [ -s $VENDOR ]; then
+  echo "Fetching the crates with cargo vendor..."
+  cargo vendor --locked vendor > /dev/null
+  tar -cJf $VENDOR vendor
+else
+  tar xf $VENDOR
+fi
+mkdir -p .cargo
+cat > .cargo/config.toml <<EOT
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+EOT
+
+cargo build --release --offline --locked
+
+mkdir -p $PKG/usr/bin
+install -m 0755 target/release/$PRGNAM $PKG/usr/bin/$PRGNAM
+
+# Lets the user at the desktop reach the unit's download mode without root
+mkdir -p $PKG/lib/udev/rules.d
+install -m 0644 linux/70-m-flasher.rules $PKG/lib/udev/rules.d/
+# The unit is reached through the SCSI generic driver (sg)
+mkdir -p $PKG/usr/lib/modules-load.d
+install -m 0644 linux/package/modules-load.conf $PKG/usr/lib/modules-load.d/$PRGNAM.conf
+
+mkdir -p $PKG/usr/share/applications $PKG/usr/share/metainfo \
+  $PKG/usr/share/icons/hicolor/256x256/apps
+install -m 0644 linux/package/io.github.jvitkauskas.m-flasher.desktop \
+  $PKG/usr/share/applications/
+install -m 0644 linux/package/io.github.jvitkauskas.m-flasher.metainfo.xml \
+  $PKG/usr/share/metainfo/
+install -m 0644 linux/m-flasher.png \
+  $PKG/usr/share/icons/hicolor/256x256/apps/io.github.jvitkauskas.m-flasher.png
+
+mkdir -p $PKG/usr/man/man1
+gzip -9c linux/package/m-flasher.1 > $PKG/usr/man/man1/m-flasher.1.gz
+
+find $PKG -print0 | xargs -0 file | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null || true
+
+mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
+cp -a LICENSE README.md docs/usage.md docs/safety.md $PKG/usr/doc/$PRGNAM-$VERSION
+cat $CWD/$PRGNAM.SlackBuild > $PKG/usr/doc/$PRGNAM-$VERSION/$PRGNAM.SlackBuild
+
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+cat $CWD/doinst.sh > $PKG/install/doinst.sh
+
+cd $PKG
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE
