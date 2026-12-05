@@ -31,8 +31,9 @@ SCAN_DIRS=${SCAN_DIRS:-"/bin /sbin /lib /lib64 /usr/bin /usr/sbin /usr/lib /usr/
 BLACKLIST=${BLACKLIST:-/etc/slackpkg/blacklist}
 # Kept on purpose: dig/host (bind), local mail for cron (postfix), Akonadi
 # (mariadb), Windows shares (samba), NFS, hotspot (dnsmasq), libraries
-# used by hplip/sane (net-snmp), building lsp-plugins (php)
-KEEP=${KEEP-"bind postfix mariadb samba nfs-utils rpcbind dnsmasq inetd net-snmp dhcp php"}
+# used by hplip/sane (net-snmp), building lsp-plugins (php),
+# building chromium (nodejs)
+KEEP=${KEEP-"bind postfix mariadb samba nfs-utils rpcbind dnsmasq inetd net-snmp dhcp php nodejs"}
 
 # Candidates: name|description (NOTE lines start with "!")
 CANDIDATES='
@@ -51,7 +52,7 @@ imapd|UW IMAP/POP3 server
 mariadb|MySQL server
 !mariadb|KDE Akonadi (KMail, KOrganizer, Kontact) runs its own mysqld from it
 nodejs|JavaScript runtime
-!nodejs|some build systems and editor language servers need node
+!nodejs|chromium (devtools-frontend) and other builds need node
 samba|SMB/CIFS file server
 !samba|also provides smbclient and libsmbclient (smb:// in Dolphin, VLC, mpv)
 nfs-utils|NFS server and client
