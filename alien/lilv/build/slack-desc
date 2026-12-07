@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+    |-----handy-ruler------------------------------------------------------|
+lilv: lilv (library for using LV2 plugins in applications)
+lilv:
+lilv: Lilv is a C library (with Python bindings) for simple use of
+lilv: LV2 plugins in applications, which includes utilities for
+lilv: investigating installed LV2 plugins.
+lilv: Lilv is the successor to SLV2, rewritten to be significantly faster
+lilv: and have minimal dependencies.
+lilv:
+lilv:
+lilv: More info: https://drobilla.net/software/lilv.html
+lilv:
