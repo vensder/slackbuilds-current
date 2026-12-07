@@ -59,7 +59,7 @@ PKG=$TMP/package-$PRGNAM
 OUTPUT=${OUTPUT:-/tmp}
 
 SOURCE="$SRCDIR/${PRGNAM}-${VERSION}.tar.gz"
-SRCURL="http://www.music.mcgill.ca/~gary/${PRGNAM}/release/${PRGNAM}-${VERSION}.tar.gz"
+SRCURL="http://caml.music.mcgill.ca/~gary/${PRGNAM}/release/${PRGNAM}-${VERSION}.tar.gz"
 
 ##
 ## --- with a little luck, you won't have to edit below this point --- ##
