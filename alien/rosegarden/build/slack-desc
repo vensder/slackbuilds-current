@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+          |-----handy-ruler------------------------------------------------------|
+rosegarden: rosegarden (MIDI/audio sequencer and notation editor)
+rosegarden:
+rosegarden: Rosegarden is a music composition and editing environment based
+rosegarden: around a MIDI sequencer that features a rich understanding
+rosegarden: of music notation and includes basic support for digital audio.
+rosegarden: Rosegarden is an easy-to-learn, attractive application that runs
+rosegarden: on Linux, ideal for composers, musicians, music students,
+rosegarden: and small studio or home recording environments.
+rosegarden:
+rosegarden: rosegarden home: https://www.rosegardenmusic.com/
+rosegarden:
