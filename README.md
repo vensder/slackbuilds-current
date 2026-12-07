@@ -164,6 +164,7 @@ Version = installed version; `-n` = newest upstream, `-V` = given version.
 | serd | alien | 0.32.10 | `-n` (SlackBuild: 0.32.2) |
 | sonivox | alien | 4.0.2 | `-n` |
 | sord | alien | 0.16.22 | `-n` (SlackBuild: 0.16.16) |
+| soundfont-unison | alien | 2.54.0 | default bumped from 1.00, tested OK |
 | vmpk | alien | 0.9.2 | `-V 0.9.2` |
 | x42-plugins | alien | 20260908 | `-n` |
 | zita-alsa-pcmi | alien | 0.6.1 | |
