@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+    |-----handy-ruler------------------------------------------------------|
+muse: muse (midi and audio sequencer)
+muse:
+muse: MusE is a full featured MIDI and audio sequencer with recording and
+muse: editing functionality. Complete with plugin support and automation.
+muse: MusE aims to be a complete multitrack virtual studio for Linux.
+muse:
+muse:
+muse:
+muse:
+muse: See also: https://muse-sequencer.github.io/
+muse:

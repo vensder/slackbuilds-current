@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+       |-----handy-ruler------------------------------------------------------|
+rtaudio: rtaudio (C++ classes providing a common API for realtime audio I/O)
+rtaudio:
+rtaudio: RtAudio is a set of C++ classes that provide a common API
+rtaudio: (Application Programming Interface) for realtime audio input/output
+rtaudio: across Operating Systems.
+rtaudio: RtAudio significantly simplifies the process of interacting with
+rtaudio: computer audio hardware by incorporating the concept of audio streams,
+rtaudio: which represent audio output (playback) and/or input (recording). 
+rtaudio:
+rtaudio: See also: https://www.music.mcgill.ca/~gary/rtaudio/
+rtaudio:
