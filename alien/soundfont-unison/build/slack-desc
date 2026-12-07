@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+                |-----handy-ruler------------------------------------------------------|
+soundfont-unison: soundfont-unison (MIDI sf2 sound font)
+soundfont-unison:
+soundfont-unison: Unison is a free uncompressed soundfont for Linux desktops
+soundfont-unison: which support the Soundblaster card.
+soundfont-unison:
+soundfont-unison:
+soundfont-unison:
+soundfont-unison:
+soundfont-unison:
+soundfont-unison: See also: http://www.personalcopy.com/linux.html
+soundfont-unison:
