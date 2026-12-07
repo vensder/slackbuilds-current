@@ -41,7 +41,7 @@
 # -----------------------------------------------------------------------------
 
 PRGNAM=soundfont-unison
-VERSION=${VERSION:-1.00}
+VERSION=${VERSION:-2.54.0}
 ARCH=noarch
 BUILD=${BUILD:-1}
 TAG=${TAG:-alien}
