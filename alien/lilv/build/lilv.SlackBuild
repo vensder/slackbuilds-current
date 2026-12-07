@@ -178,6 +178,7 @@ pushd build-$PRGNAM
     --localstatedir=/var \
     --mandir=/usr/man \
     --prefix=/usr \
+    -Ddocs=disabled \
     --sysconfdir=/etc \
     -Dstrip=true \
     2>&1 | tee $OUTPUT/configure-${PRGNAM}.log

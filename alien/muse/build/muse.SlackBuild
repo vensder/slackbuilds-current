@@ -159,7 +159,7 @@ echo "++"
 cd $TMP/tmp-$PRGNAM
 echo "Extracting the source archive(s) for $PRGNAM..."
 tar -xf ${SOURCE}
-cd ${PRGNAM}-${VERSION} || cd ${PRGNAM}-${SRCVER}
+cd ${PRGNAM}-${VERSION} || cd ${PRGNAM}-${SRCVER} || cd ${PRGNAM}-${VERSION%.0}
 
 # Fix man page installation:
 sed -i man/CMakeLists.txt \
