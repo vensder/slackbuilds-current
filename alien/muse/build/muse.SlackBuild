@@ -42,6 +42,8 @@
 #              * Update.
 # 4.2.1-1:     18/jan/2025 by Eric Hameleers <alien@slackware.com>
 #              * Update.
+# 5.0.0-1:     07/dec/2026 by vensder
+#              * Update to the Qt6 release, fix the deicsonze link on -current.
 # 
 # Run 'sh muse.SlackBuild' to build a Slackware package.
 # The package (.t?z) and .txt file as well as build logs are created in /tmp .
@@ -50,7 +52,7 @@
 # -----------------------------------------------------------------------------
 
 PRGNAM=muse
-VERSION=${VERSION:-4.2.1}
+VERSION=${VERSION:-5.0.0}
 SRCVER=$(echo $VERSION |cut -d. -f1,2)
 BUILD=${BUILD:-1}
 NUMJOBS=${NUMJOBS:-" -j$(nproc) "}
@@ -68,7 +70,8 @@ OUTPUT=${OUTPUT:-/tmp}
 
 SOURCE="$SRCDIR/${PRGNAM}-${VERSION}.tar.gz"
 #SRCURL="https://github.com/${PRGNAM}-sequencer/${PRGNAM}/archive/refs/tags/${VERSION}.tar.gz"
-SRCURL="https://github.com/${PRGNAM}-sequencer/${PRGNAM}/releases/download/${VERSION}/${PRGNAM}-${VERSION}.tar.gz"
+# The 5.0.0 release asset is muse-5.0.tar.gz:
+SRCURL="https://github.com/${PRGNAM}-sequencer/${PRGNAM}/releases/download/${VERSION}/${PRGNAM}-${VERSION%.0}.tar.gz"
 
 ##
 ## --- with a little luck, you won't have to edit below this point --- ##
@@ -164,6 +167,12 @@ cd ${PRGNAM}-${VERSION} || cd ${PRGNAM}-${SRCVER} || cd ${PRGNAM}-${VERSION%.0}
 # Fix man page installation:
 sed -i man/CMakeLists.txt \
   -e 's%${SHARE_INSTALL_PREFIX}/man/%${CMAKE_INSTALL_PREFIX}/man/%'
+
+# Qt6 built with no_direct_extern_access makes Q_DECL_EXPORT protected, so
+# deicsonze.so cannot link against Awl::Knob from libmuse_awl. Knob is the
+# only class with the macro; drop it so it has default visibility like the
+# rest of awl:
+sed -i awl/knob.h -e 's/^class Q_DECL_EXPORT Knob /class Knob /'
 
 chown -R root:root .
 chmod -R u+w,go+r-w,a+rX-st .
