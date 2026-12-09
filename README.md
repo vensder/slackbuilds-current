@@ -10,14 +10,17 @@ software, with the local changes needed to build them on -current
 
 ## Scripts
 
-Run from the repo; `-t` picks the tree (`alien` is the default):
+Run from the repo; `-t` picks the tree. Without `-t`, `download-slackbuilds.sh`
+tries Alien's repo, then SBo, and `build-slackbuild.sh` uses the first tree
+that has the SlackBuild (`vensder`, `alien`, `sbo`):
 
 ```
-# download a SlackBuild and its dependencies (alien or sbo)
+# download a SlackBuild and its dependencies (alien, else sbo)
 scripts/download-slackbuilds.sh amsynth
 scripts/download-slackbuilds.sh -t sbo yoshimi
 
 # check versions (no root needed), then build and install
+scripts/build-slackbuild.sh -c amsynth
 scripts/build-slackbuild.sh -t sbo -c yoshimi
 su -c 'scripts/build-slackbuild.sh -t sbo -i -V 2.3.6.5 yoshimi'
 su -c 'scripts/build-slackbuild.sh -t vensder -i calf'
