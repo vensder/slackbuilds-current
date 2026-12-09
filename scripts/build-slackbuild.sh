@@ -20,8 +20,10 @@ usage() {
     cat <<EOF
 Usage: $0 [-t tree] [-cCdfinqv] [-V version] <package>
        $0 [-t tree] -a [-cCdfinqv]
-  -t tree     SlackBuild tree: alien (default), vensder or sbo
-              ($REPO_DIR/<tree>; without -t, SBDIR=... overrides it)
+  -t tree     SlackBuild tree: vensder, alien or sbo ($REPO_DIR/<tree>);
+              without -t (and SBDIR/PKGTAG/HOLD_FILE), <package> is taken
+              from the first tree that has it: $TREES;
+              SBDIR=... without -t selects that dir (alien settings)
   -a          all installed packages with the tree's build tag
               (alien, vensder, _SBo; override with PKGTAG=...) instead of <package>;
               without -t (and SBDIR/PKGTAG/HOLD_FILE), all trees: $TREES;
@@ -98,6 +100,16 @@ case $TREE in
     sbo) PKGTAG=${PKGTAG:-_SBo} ;;
     *)   PKGTAG=${PKGTAG:-$TREE} ;;
 esac
+# Select tree $1: SBDIR, PKGTAG and HOLD_FILE for it
+set_tree() {
+    TREE=$1
+    SBDIR=$REPO_DIR/$TREE
+    HOLD_FILE=$SBDIR/.hold
+    case $TREE in
+        sbo) PKGTAG=_SBo ;;
+        *)   PKGTAG=$TREE ;;
+    esac
+}
 # Packages on hold (one name per line, # comments): skipped by -a and -d,
 # built only when named directly. E.g. carla kept at a stable release while
 # the SlackBuild default is a newer-sorting git snapshot.
@@ -439,6 +451,13 @@ process_pkg() {
             NOSB+=("$pkg")
             return 0
         fi
+        if [ -z "$parent" ] && [ $ALL -eq 0 ] && [ "$ALL_TREES" != "$TREE" ]; then
+            echo "ERROR: no $pkg.SlackBuild in any tree ($ALL_TREES under $REPO_DIR)."
+            echo "Download it first, e.g.:"
+            echo "  $SCRIPT_DIR/download-slackbuilds.sh -t sbo $pkg"
+            echo "  $SCRIPT_DIR/download-slackbuilds.sh -t alien $pkg"
+            return 1
+        fi
         echo "ERROR: no $pkg.SlackBuild in $SBDIR/$pkg. Download it first, e.g.:"
         case $TREE in
             alien|sbo) echo "  $SCRIPT_DIR/download-slackbuilds.sh -t $TREE $pkg" ;;
@@ -605,6 +624,16 @@ process_pkg() {
 }
 
 if [ $ALL -eq 0 ]; then
+    # No -t (or env): use the first tree that has the SlackBuild
+    if [ "$ALL_TREES" != "$TREE" ]; then
+        for t in $ALL_TREES; do
+            if [ -f "$REPO_DIR/$t/$1/build/$1.SlackBuild" ] ||
+               [ -f "$REPO_DIR/$t/$1/$1.SlackBuild" ]; then
+                set_tree "$t"
+                break
+            fi
+        done
+    fi
     process_pkg "$1" ""
     exit
 fi
@@ -613,14 +642,7 @@ fi
 # Names are what is left after stripping the version, arch and build fields.
 FAILED=()
 for TREE in $ALL_TREES; do
-    if [ "$ALL_TREES" != "$TREE" ]; then
-        SBDIR=$REPO_DIR/$TREE
-        HOLD_FILE=$SBDIR/.hold
-        case $TREE in
-            sbo) PKGTAG=_SBo ;;
-            *)   PKGTAG=$TREE ;;
-        esac
-    fi
+    [ "$ALL_TREES" != "$TREE" ] && set_tree "$TREE"
     for p in $(ls "$PKGDB" | grep -E -- "-[0-9]+$(re_escape "$PKGTAG")\$" | rev | cut -d- -f4- | rev); do
         process_pkg "$p" "" || FAILED+=("$p")
     done
