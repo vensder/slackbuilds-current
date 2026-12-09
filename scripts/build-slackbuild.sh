@@ -453,9 +453,8 @@ process_pkg() {
         fi
         if [ -z "$parent" ] && [ $ALL -eq 0 ] && [ "$ALL_TREES" != "$TREE" ]; then
             echo "ERROR: no $pkg.SlackBuild in any tree ($ALL_TREES under $REPO_DIR)."
-            echo "Download it first, e.g.:"
-            echo "  $SCRIPT_DIR/download-slackbuilds.sh -t sbo $pkg"
-            echo "  $SCRIPT_DIR/download-slackbuilds.sh -t alien $pkg"
+            echo "Download it first (tries alien, then sbo), e.g.:"
+            echo "  $SCRIPT_DIR/download-slackbuilds.sh $pkg"
             return 1
         fi
         echo "ERROR: no $pkg.SlackBuild in $SBDIR/$pkg. Download it first, e.g.:"

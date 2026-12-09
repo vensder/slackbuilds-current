@@ -7,6 +7,9 @@
 #                       (dependencies from REQUIRES in <package>.info)
 # Source archives are not downloaded (build-slackbuild.sh handles that).
 #
+# Without -t (and SBDIR), a plain <package> is looked up in alien first,
+# then in SBo; links and <category>/<package> pick the tree themselves.
+#
 # Usage: download-slackbuilds.sh [-t alien|sbo] <package|link>
 
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
@@ -23,7 +26,9 @@ USER_AGENT="download-slackbuilds.sh (Slackware user)"
 usage() {
     cat <<EOF
 Usage: $0 [-t alien|sbo] <package|link>
-  -t alien  (default) <package> or link to its build/ dir, e.g.
+  (no -t)   <package>: from alien if Alien has it, else from SBo;
+            SBo links and <category>/<package> go to sbo, other links to alien
+  -t alien  <package> or link to its build/ dir, e.g.
             $0 amsynth
             $0 $ALIEN_URL/amsynth/build/
   -t sbo    <package>, <category>/<package> or SBo page link, e.g.
@@ -36,7 +41,7 @@ EOF
     exit 1
 }
 
-TREE=alien
+TREE=
 while getopts "t:h" opt; do
     case $opt in
         t) TREE=$OPTARG; unset SBDIR ;;
@@ -45,12 +50,13 @@ while getopts "t:h" opt; do
 done
 shift $((OPTIND - 1))
 [ $# -eq 1 ] || usage
+# SBDIR=... without -t keeps the old default tree, alien
+[ -z "$TREE" ] && [ -n "$SBDIR" ] && TREE=alien
 case $TREE in
-    alien|sbo) ;;
+    ''|alien|sbo) ;;
     vensder) echo "ERROR: vensder/ holds own SlackBuilds, nothing to download"; exit 1 ;;
     *) echo "ERROR: unknown tree '$TREE' (use alien or sbo)"; exit 1 ;;
 esac
-SBDIR=${SBDIR:-$REPO_DIR/$TREE}
 
 # Return 0 if package $1 is installed
 is_installed() {
@@ -189,6 +195,27 @@ download_sbo() {
         download_sbo "$dep" "$name" || return 1
     done
 }
+
+# No -t: pick the tree from the argument, or ask Alien's repo, then SBo
+if [ -z "$TREE" ]; then
+    case $1 in
+        *slackbuilds.org*) TREE=sbo ;;
+        *://*)             TREE=alien ;;
+        */*)               TREE=sbo ;;
+        *)
+            if wget -q --spider -T 15 -t 2 -U "$USER_AGENT" "$ALIEN_URL/$1/build/"; then
+                TREE=alien
+            elif [ -n "$(sbo_location "$1")" ]; then
+                echo "$1: not in Alien's repo, found in SBo $SBO_VER"
+                TREE=sbo
+            else
+                echo "ERROR: $1 not found in Alien's repo ($ALIEN_URL) or SBo $SBO_VER"
+                exit 1
+            fi
+            ;;
+    esac
+fi
+SBDIR=${SBDIR:-$REPO_DIR/$TREE}
 
 if [ "$TREE" = alien ]; then
     case $1 in
