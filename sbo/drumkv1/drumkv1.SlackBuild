@@ -114,7 +114,7 @@ cd build
     -DCMAKE_INSTALL_MANDIR=/usr/man \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCONFIG_LV2=$LV2_OPT \
-    -DCONFIG_QT6=0 \
+    -DCONFIG_QT6=1 \
     -DCMAKE_BUILD_TYPE=Release ..
   make VERBOSE=1
   make install/strip DESTDIR=$PKG
