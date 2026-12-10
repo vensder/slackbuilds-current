@@ -105,6 +105,9 @@ sed -i '1i#include <cmath>' src/drumkv1widget_sample.cpp
 # 20240925 bkw: Add -DCONFIG_QT6=0, to avoid it autodetecting and
 # using qt6 if installed. Not interested in dealing with it, and the
 # qt5 UI works fine.
+# 20261210 vensder: -current: the Qt5 build of 1.5.2 segfaults (standalone
+# and LV2 in Reaper); upstream dropped Qt5 packaging in 1.4.0. Build with
+# Qt6 (-DCONFIG_QT6=1).
 
 mkdir -p build
 cd build
