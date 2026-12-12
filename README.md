@@ -36,6 +36,9 @@ su -c 'scripts/build-slackbuild.sh -t vensder -i calf'
 - `download-slackbuilds.sh -t sbo` keeps an existing `sbo/<name>` dir (local
   changes); remove it to download again. Installed dependencies and ones
   already in `alien/` or `vensder/` are skipped.
+- `build-slackbuild.sh` runs the `groupadd`/`useradd` lines a SlackBuild or
+  its README suggests (SBo uid_gid list, e.g. `clamav`) before the build when
+  the group or user does not exist yet; without root it only prints them.
 - `scripts/check-official-overlap.sh` lists installed third-party packages
   that Slackware now ships.
 - `scripts/check-rebuild.sh` (after `slackpkg upgrade-all`, no root needed)
