@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+        |-----handy-ruler------------------------------------------------------|
+vitalium: vitalium (wavetable synthesizer, Vital fork)
+vitalium:
+vitalium: Vitalium is a spectral warping wavetable synthesizer, the GPL Vital
+vitalium: 1.0.6 code with the online features removed, from DISTRHO-Ports.
+vitalium:
+vitalium: Built as LV2, VST2 and VST3 plugins, plus an LV2 bundle of presets
+vitalium: by unfa (Vitalium-unfa.lv2). There is no standalone program.
+vitalium:
+vitalium: Homepage: https://github.com/DISTRHO/DISTRHO-Ports
+vitalium:
+vitalium:
