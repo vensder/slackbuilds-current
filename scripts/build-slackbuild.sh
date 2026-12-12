@@ -202,13 +202,22 @@ srcurl_template() {
 
 # Latest version from the git tags of SlackBuild $1, for SlackBuilds
 # without SRCURL that check out GITTAG="<prefix>$VERSION" from GITURI
-# (e.g. surge-xt: release_xt_1.3.4; repology has old Surge 1.9.0 there)
+# (e.g. surge-xt: release_xt_1.3.4; repology has old Surge 1.9.0 there),
+# or SRCTAG=<prefix>$VERSION / "git clone --branch $VERSION" from GITURL
+# (vensder/: adlplug v1.0.2, gearmulator 2.2.30, zam-plugins, JDSP4Linux)
 gittag_upstream() {
     local uri pre
-    uri=$(sed -nE 's/.*GITURI="([^"]+)".*/\1/p' "$1" | head -n1)
-    pre=$(sed -nE 's/.*GITTAG="([^"]*)\$\{?VERSION\}?".*/\1/p' "$1" | head -n1)
+    uri=$(sed -nE 's/.*GITUR[IL]="?([^"[:space:]]+)"?.*/\1/p' "$1" | head -n1)
     case $uri in http*|git*) ;; *) return 1 ;; esac
-    [ -n "$pre" ] || return 1
+    if grep -qE 'GITTAG="[^"]*\$\{?VERSION\}?"' "$1"; then
+        pre=$(sed -nE 's/.*GITTAG="([^"]*)\$\{?VERSION\}?".*/\1/p' "$1" | head -n1)
+    elif grep -qE '^SRCTAG="?[^"$]*\$\{?VERSION\}?"?[[:space:]]*$' "$1"; then
+        pre=$(sed -nE 's/^SRCTAG="?([^"$]*)\$\{?VERSION\}?"?[[:space:]]*$/\1/p' "$1" | head -n1)
+    elif grep -qE -- '--branch "?\$\{?VERSION\}?"?([[:space:]]|$)' "$1"; then
+        pre=
+    else
+        return 1
+    fi
     git_tag_versions "$uri" "$pre" | sort -uV | tail -n1
 }
 
@@ -530,7 +539,10 @@ process_pkg() {
             esac
         else
             latest=$(latest_upstream "$(srcurl_template "$sb_file")")
-            [ -n "$latest" ] || latest=$(gittag_upstream "$sb_file")
+            if [ -z "$latest" ]; then
+                latest=$(gittag_upstream "$sb_file")
+                from="git tags"
+            fi
         fi
         if [ -z "$latest" ]; then
             latest=$(repology_version "$prgnam")
