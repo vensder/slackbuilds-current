@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.  Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in.  You must
+# make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+           |-----handy-ruler------------------------------------------------------|
+zam-plugins: zam-plugins (ZamAudio audio plugins)
+zam-plugins:
+zam-plugins: A collection of high quality audio processing plugins by Damien
+zam-plugins: Zammit: compressors, gates, limiter, EQs, delay, reverb, tube
+zam-plugins: and phono emulation, noise reduction and more.
+zam-plugins:
+zam-plugins: Built as LV2, LADSPA, VST2, VST3 and CLAP plugins plus JACK
+zam-plugins: standalone programs. Uses the DISTRHO Plugin Framework.
+zam-plugins:
+zam-plugins: zam-plugins home: https://github.com/zamaudio/zam-plugins
+zam-plugins:
