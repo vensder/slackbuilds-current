@@ -5,6 +5,6 @@ DOWNLOAD="https://github.com/Cisco-Talos/clamav/releases/download/clamav-1.5.5/c
 MD5SUM="75e34ddf52e2dc18d53d7f50b77353d5"
 DOWNLOAD_x86_64=""
 MD5SUM_x86_64=""
-REQUIRES="rust-opt libmspack"
+REQUIRES="libmspack"
 MAINTAINER="Matteo Bernardini"
 EMAIL="ponce@slackbuilds.org"

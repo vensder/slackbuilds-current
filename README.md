@@ -118,6 +118,7 @@ SlackBuild, except git snapshots (tarball only in Alien's build dir).
 | swh-plugins | sbo | 0.4.17 (SBo: 0.4.15) | source from the GitHub tag tarball `swh/ladspa` `v$VERSION` (`ladspa-$VERSION.tar.gz`, plugin.org.uk is gone); `autoreconf -fi` (no configure in git; needs perl XML::Parser); libdir sed also for `$(prefix)/lib/ladspa`; check that plugins are in `/usr/lib64/ladspa`; doc files copied only if present |
 | swh-plugins-lv2 | sbo | 1.0.16 | `REQUIRES=""`: slv2 (and redland, rasqal, raptor) not needed, the build uses only make, xsltproc, fftw and the lv2 headers; slv2 is dead upstream (replaced by lilv) |
 | fabla | sbo | 1.4 | `REQUIRES="ntk"`: slv2 (and redland, rasqal, raptor) not needed, upstream needs only ntk, cairo, sndfile and lv2; `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (CMake 4, `cmake_minimum_required(VERSION 2.6)`) |
+| clamav | sbo | 1.5.5 | `REQUIRES="libmspack"`: rust-opt not needed, stock rust on -current is newer (the SlackBuild only prepends `/opt/rust/bin` to `PATH`) |
 | drumkv1 | sbo | 1.5.2 | `-DCONFIG_QT6=1` (SBo forces Qt5; the Qt5 build segfaults on -current, standalone and LV2 in Reaper) |
 | zynaddsubfx | alien | 3.0.6 | `patches/zynaddsubfx-3.0.6-mxml4.patch` (upstream PR #315, via Gentoo) for mxml 4 |
 | qmmp | alien | 2.4.2 | `SRCURL` moved to `files/qmmp/${VERSION%.*}/` |
