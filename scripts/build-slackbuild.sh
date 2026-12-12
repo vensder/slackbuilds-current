@@ -47,6 +47,8 @@ Dependencies come from slack-required (alien, vensder) or REQUIRES in
 the others ($TREES).
 sbo: missing sources are downloaded from DOWNLOAD in <package>.info (MD5
 checked only for the .info version; for -V/-n the version in the URL is replaced).
+Users/groups: groupadd/useradd lines suggested in the SlackBuild or README*
+(e.g. sbo/clamav) are run before the build when the group/user is missing.
 Hold list: <tree>/.hold (skipped by -a/-d; override with HOLD_FILE=...)
 EOF
     exit 1
@@ -296,6 +298,37 @@ sbo_alias() {
     awk -v f="$REPO_DIR/sbo/.aliases" '
         BEGIN { while ((getline l < f) > 0) { sub(/#.*/, "", l); split(l, a, " "); if (a[2] != "") m[a[1]] = a[2] } }
         { print (($1 in m) ? m[$1] : $1) }'
+}
+
+# Users/groups a SlackBuild needs (SBo: clamav, ...): run the groupadd and
+# useradd lines suggested in its SlackBuild or README* when the group/user
+# does not exist yet. UIDs/GIDs there come from SBo's uid_gid list. Only
+# plain lines are used (options, values and a name; no quotes or $).
+ensure_users() {
+    local dir=$1 line name kind cmd
+    local re='^(groupadd|useradd)( --?[a-zA-Z-]+( [A-Za-z0-9_./:,][A-Za-z0-9_./:,-]*)?)* [a-z_][a-z0-9_-]*$'
+    local -a lines=() argv
+    mapfile -t lines < <(
+        cat "$dir"/*.SlackBuild "$dir"/README* 2>/dev/null |
+        grep -oE '(groupadd|useradd) [^"\\;&|`$#]*' |
+        sed 's/[[:space:]]*$//' | grep -E "$re" |
+        sort -u | sort -s -k1,1)   # groupadd lines first
+    for line in "${lines[@]}"; do
+        read -ra argv <<< "$line"
+        cmd=${argv[0]}
+        name=${argv[${#argv[@]}-1]}
+        case $cmd in
+            groupadd) kind=group ;;
+            *)        kind=passwd ;;
+        esac
+        getent "$kind" "$name" >/dev/null && continue
+        if [ "$(id -u)" -ne 0 ]; then
+            echo "WARNING: missing ${kind/passwd/user} $name, run as root: $line"
+            continue
+        fi
+        echo "Adding ${kind/passwd/user} $name: $line"
+        "${argv[@]}" || { echo "ERROR: failed: $line"; return 1; }
+    done
 }
 
 # Dir holding <package>.SlackBuild: <tree>/<pkg>/build or <tree>/<pkg>.
@@ -565,6 +598,8 @@ process_pkg() {
     if [ -n "$info_file" ]; then
         fetch_sources "$build_dir" "$info_file" "$target" || return 1
     fi
+
+    ensure_users "$build_dir" || return 1
 
     echo
     echo "== Building $prgnam $target in $build_dir ..."
