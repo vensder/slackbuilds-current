@@ -27,8 +27,8 @@
 # For:         zam-plugins
 # Descr:       ZamAudio LV2/LADSPA/VST2/VST3/CLAP/JACK audio plugins
 # URL:         https://github.com/zamaudio/zam-plugins
-# Build needs: git, fftw, libsamplerate, jack, mesa, X11 libs
-# Needs:       fftw, libsamplerate, jack
+# Build needs: git, fftw, libsamplerate, jack2, mesa, X11 libs
+# Needs:       fftw, libsamplerate, jack2
 # Changelog:
 # 4.5-1:       12/dec/2026
 #              * Initial build. VERSION is the git tag (default 4.5). The
