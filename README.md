@@ -141,6 +141,7 @@ SlackBuild, except git snapshots (tarball only in Alien's build dir).
 | unrar | alien | 7.3.2 (Alien: 5.5.6) | `unrar.soname.patch` replaced by a sed on `makefile` (`-Wl,-soname,libunrar.so.$(libversion)`); main dir builds only `unrar` |
 | lsp-plugins | alien | 1.2.37 (Alien: 1.2.19) | `set -o pipefail` and a php check up front (without php `make install` failed in the doc step but a package without the VST2/VST3/LV2/LADSPA bundles was still made); DOCS fixed; needs php; `MAKEFLAGS=-s` for less output |
 | m-flasher | vensder | 0.12.1 (new) | Rust (cargo), needs rust >= 1.95 (egui 0.36; the SlackBuild checks it); GitHub tag tarball `v$VERSION`; the crates of `Cargo.lock` are fetched once with `cargo vendor` (network) into `m-flasher-$VERSION-vendor.tar.xz` (~51 MB, Windows/macOS crates included), later builds offline; `CARGO_HOME` in `$TMP`; udev rule (`uaccess`, run as your user) in `/lib/udev/rules.d`, `sg` in `/usr/lib/modules-load.d` and loaded by doinst.sh; desktop file, icon, metainfo, man page |
+| zam-plugins | vensder | 4.5 (new) | the tag `4.5` is cloned with `--recursive` and packed into `zam-plugins-4.5.tar.gz` (no release tarball; GitHub tag tarballs lack the DPF submodule); upstream `make` / `make install` with `PREFIX=/usr LIBDIR=lib64`; 19 plugins as LV2/VST2/VST3/CLAP in `/usr/lib64/{lv2,vst,vst3,clap}`, 15 also LADSPA, JACK standalones in `/usr/bin`; git needed. Carla-Rack in Reaper: `ln -s /usr/lib64/lv2/ZamComp.lv2 ~/.lv2/` |
 
 ## Packages built as-is
 
