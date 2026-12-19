@@ -73,7 +73,9 @@ cd $SRC_DIR
 
 CFLAGS="$SLKCFLAGS" \
 CXXFLAGS="$SLKCFLAGS" \
-make CC="gcc -fcommon" -f Makefile-Linux-GCC-64.mak
+# make CC="gcc -fcommon" -f Makefile-Linux-GCC-64.mak
+# make CC="gcc -fcommon -std=gnu17" -f Makefile-Linux-GCC-64.mak
+make CC="gcc -fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types" -f Makefile-Linux-GCC-64.mak
 # Don't ship .la files:
 rm -f $PKG/{,usr/}lib${LIBDIRSUFFIX}/*.la
 
