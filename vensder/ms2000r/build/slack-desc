@@ -1,0 +1,12 @@
+       |-----handy-ruler------------------------------------------------------|
+ms2000r: ms2000r (Korg MS2000R emulator)
+ms2000r:
+ms2000r: Emulator of the Korg MS2000R synthesizer that runs the real firmware
+ms2000r: on emulated hardware (H8S MCU and DSP56362). Installs a VST3 plugin
+ms2000r: and a standalone application with the same front panel GUI.
+ms2000r:
+ms2000r: You must supply your own ROM dumps (flash.bin and boot-362.bin) in
+ms2000r: ~/MS2000R or in the folder given by MS2K_HOME. Needs an x86_64 CPU
+ms2000r: with AVX2.
+ms2000r:
+ms2000r: Upstream: https://github.com/Tuth/ms2000r-emu
