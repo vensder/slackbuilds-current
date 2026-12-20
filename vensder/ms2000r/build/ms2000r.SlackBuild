@@ -1,0 +1,86 @@
+#!/bin/bash
+
+# Slackware build script for ms2000r
+#
+# Local build of the vensder fork of Tuth/ms2000r-emu (Linux port).
+# Builds the JUCE VST3 plugin and the JUCE standalone app (same GUI).
+#
+# Needs x86_64 with AVX2. Needs network access at build time because
+# CMake fetches JUCE (dsp56300/JUCE fork) with FetchContent.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PRGNAM=ms2000r
+SRCNAM=ms2000r-emu
+# Package version cannot contain "-", so the fork tag v0.9.10-linux1
+# is packaged as 0.9.10_linux1.
+VERSION=${VERSION:-0.9.10_linux1}
+SRCVER=${SRCVER:-${VERSION//_/-}}
+BUILD=${BUILD:-1}
+TAG=${TAG:-vensder}
+PKGTYPE=${PKGTYPE:-tgz}
+NUMJOBS=${NUMJOBS:-" -j$(nproc) "}
+
+if [ -z "$ARCH" ]; then
+  ARCH=$( uname -m )
+fi
+
+if [ "$ARCH" != "x86_64" ]; then
+  echo "$PRGNAM: only x86_64 (with AVX2) is supported" >&2
+  exit 1
+fi
+
+if ! grep -q avx2 /proc/cpuinfo; then
+  echo "$PRGNAM: warning: this CPU does not report AVX2, the emulator will not run" >&2
+fi
+
+if [ -z "$LIBDIRSUFFIX" ]; then
+  LIBDIRSUFFIX="64"
+fi
+
+TMP=${TMP:-/tmp/SBo}
+PKG=$TMP/package-$PRGNAM
+OUTPUT=${OUTPUT:-/tmp}
+
+set -e
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+cd $TMP
+rm -rf $SRCNAM-$SRCVER
+tar xvf $CWD/$SRCNAM-$SRCVER.tar.gz
+cd $SRCNAM-$SRCVER
+chown -R root:root .
+find -L . \
+ \( -perm /111 -a \! -perm 755 -a -exec chmod 755 {} \+ \) -o \
+ \( \! -perm /111 -a \! -perm 644 -a -exec chmod 644 {} \+ \)
+
+# No SLKCFLAGS on purpose: the project sets -O3 and -mavx2 itself,
+# and -march=i586 style flags would break the AVX2 core.
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DMS2K_BUILD_VST3=ON \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+
+cmake --build build --target MS2000R_VST_VST3 MS2000R_VST_Standalone -j$NUMJOBS
+
+ART=build/source/plugin/MS2000R_VST_artefacts/Release
+
+mkdir -p $PKG/usr/lib${LIBDIRSUFFIX}/vst3
+cp -a $ART/VST3/MS2000R.vst3 $PKG/usr/lib${LIBDIRSUFFIX}/vst3/
+
+mkdir -p $PKG/usr/bin
+install -m 0755 $ART/Standalone/MS2000R $PKG/usr/bin/ms2000r
+
+find $PKG -print0 | xargs -0 file | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null || true
+
+mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
+cp -a README* LICENSE* COPYING* $PKG/usr/doc/$PRGNAM-$VERSION 2>/dev/null || true
+cat $CWD/$PRGNAM.SlackBuild > $PKG/usr/doc/$PRGNAM-$VERSION/$PRGNAM.SlackBuild
+
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+
+cd $PKG
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE

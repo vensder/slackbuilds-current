@@ -1,0 +1,10 @@
+PRGNAM="ms2000r"
+VERSION="0.9.10_linux1"
+HOMEPAGE="https://github.com/vensder/ms2000r-emu"
+DOWNLOAD="https://github.com/vensder/ms2000r-emu/archive/refs/tags/v0.9.10-linux1.tar.gz
+MD5SUM="b9a85e274e83fdfdbf79943b631a34a2"
+DOWNLOAD_x86_64=""
+MD5SUM_x86_64=""
+REQUIRES=""
+MAINTAINER="vensder"
+EMAIL=""
