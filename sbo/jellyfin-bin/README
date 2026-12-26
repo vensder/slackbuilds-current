@@ -10,3 +10,17 @@ By default, jellyfin will use below folders:
 To change them, edit /etc/default/jellyfin
 
 For more information read README.SLACKWARE
+
+create the user and give it Jellyfin's working folders:
+
+```sh
+id jellyfin || { groupadd jellyfin; useradd -g jellyfin -d /opt/jellyfin -s /bin/false jellyfin; }
+mkdir -p /opt/jellyfin/{data,cache,config,log}
+chown -R jellyfin:jellyfin /opt/jellyfin/{data,cache,config,log}
+```
+
+```
+/etc/rc.d/rc.jellyfin start
+sleep 5
+/etc/rc.d/rc.jellyfin status
+```
