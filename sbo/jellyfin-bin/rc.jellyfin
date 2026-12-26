@@ -13,46 +13,33 @@
 # Load the defaults
 . /etc/default/jellyfin
 
-
 start() {
-if [ -x /opt/jellyfin/jellyfin/jellyfin ]; then
-	if [ "$USER" = "" ]; then
-		echo "Starting Jellyfin Media Server"
-		/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid -- \
-		/opt/jellyfin/jellyfin/jellyfin \
-		-d $DATADIR \
-		-C $CACHEDIR \
-		-c $CONFIGDIR \
-		-l $LOGDIR
-	else 
-		echo "Starting Jellyfin Media Server"
-		/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid -- \
-		/opt/jellyfin/jellyfin/jellyfin \
-		-d $DATADIR \
-		-C $CACHEDIR \
-		-c $CONFIGDIR \
-		-l $LOGDIR \
-		-u $USER:$GROUP
-	fi
-fi
+  if [ -x /opt/jellyfin/jellyfin/jellyfin ]; then
+    echo "Starting Jellyfin Media Server"
+    install -d -o $USER -g $GROUP /var/run/jellyfin
+    /usr/bin/daemon --name=jellyfin --user=$USER:$GROUP \
+      --pidfile=/var/run/jellyfin/jellyfin.pid -- \
+      /opt/jellyfin/jellyfin/jellyfin \
+      -d $DATADIR -C $CACHEDIR -c $CONFIGDIR -l $LOGDIR
+  fi
 }
 
 stop() {
 echo "Stopping Jellyfin Media Server"
-if /usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid --running ; then
-	/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid --stop
+if /usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin/jellyfin.pid --running ; then
+	/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin/jellyfin.pid --stop
 fi
 }
 
 restart() {
 echo "Restarting Jellyfin Media Server"
-if /usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid --running ; then
-	/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin.pid --restart
+if /usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin/jellyfin.pid --running ; then
+	/usr/bin/daemon --name=jellyfin --pidfile=/var/run/jellyfin/jellyfin.pid --restart
  fi
 }
 
 status() {
-/usr/bin/daemon --name=jellyfin --running --pidfile=/var/run/jellyfin.pid --verbose
+/usr/bin/daemon --name=jellyfin --running --pidfile=/var/run/jellyfin/jellyfin.pid --verbose
 }
 
 case "$1" in
