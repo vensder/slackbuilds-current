@@ -1,0 +1,117 @@
+#!/bin/sh
+#
+# Docker startup script for Slackware Linux
+#
+# Docker is an open-source project to easily create lightweight, portable,
+# self-sufficient containers from any application.
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+
+BASE=dockerd
+
+UNSHARE=/usr/bin/unshare
+DOCKER=/usr/bin/${BASE}
+DOCKER_PIDFILE=/var/run/${BASE}.pid
+DOCKER_LOG=/var/log/docker.log
+DOCKER_OPTS=""
+
+# Default options.
+if [ -f /etc/default/docker ]; then
+  . /etc/default/docker
+fi
+
+# Check if docker is present.
+if [ ! -x ${DOCKER} ]; then
+  echo "${DOCKER} not present or not executable"
+  exit 1
+fi
+
+docker_start() {
+  echo "Starting ${BASE} ..."
+  # A daemon started from a login session inherits that session's
+  # runtime directory and IDs, and those vanish at logout: start clean.
+  for v in XDG_RUNTIME_DIR XDG_SESSION_ID XDG_SESSION_TYPE \
+      XDG_SESSION_CLASS XDG_SEAT XDG_VTNR DBUS_SESSION_BUS_ADDRESS \
+      DISPLAY WAYLAND_DISPLAY SSH_AUTH_SOCK SSH_CONNECTION \
+      SSH_CLIENT SSH_TTY; do
+    unset "$v"
+  done
+  # The audit login UID cannot be cleared from here, so warn instead:
+  # containers inherit it, and cron inside them may then refuse jobs.
+  if [ "$(cat /proc/self/loginuid 2>/dev/null)" != "4294967295" ]; then
+    echo "WARNING: ${BASE} started from a login session (login UID set)."
+    echo "  Prefer to run instead: echo '/etc/rc.d/rc.docker restart' | at now"
+  fi
+  # If there is an old PID file (no dockerd running), clean it up.
+  if [ -r ${DOCKER_PIDFILE} ]; then
+    if ! ps axc | grep ${BASE} 1> /dev/null 2> /dev/null ; then
+      echo "Cleaning up old ${DOCKER_PIDFILE}."
+      rm -f ${DOCKER_PIDFILE}
+    fi
+  fi
+
+  nohup "${UNSHARE}" -m -- ${DOCKER} -p ${DOCKER_PIDFILE} ${DOCKER_OPTS} >> ${DOCKER_LOG} 2>&1 &
+}
+
+docker_stop() {
+  # Wait at most DOCKER_STOP_WAIT seconds (default 60): a daemon that does
+  # not stop must not block a reboot forever.
+  local left=${DOCKER_STOP_WAIT:-60}
+  echo -n "Stopping ${BASE} ..."
+  if [ -r ${DOCKER_PIDFILE} ]; then
+    DOCKER_PID=$(cat ${DOCKER_PIDFILE})
+    # Only signal a pid that is still dockerd: a stale pid file can name an
+    # unrelated process that has been given the same number since.
+    if [ -n "${DOCKER_PID}" ] && \
+       [ "$(cat /proc/${DOCKER_PID}/comm 2>/dev/null)" = "dockerd" ]; then
+      kill ${DOCKER_PID}
+      while [ -d /proc/${DOCKER_PID} ]; do
+        if [ ${left} -le 0 ]; then
+          echo " still running after ${DOCKER_STOP_WAIT:-60}s, giving up"
+          return 1
+        fi
+        sleep 1
+        left=$((left - 1))
+        echo -n "."
+      done
+    else
+      # Gone already, or the number now belongs to another process.
+      echo -n " (stale pid file removed)"
+      rm -f ${DOCKER_PIDFILE}
+    fi
+  fi
+  echo " done"
+}
+
+docker_restart() {
+  docker_stop
+  sleep 1
+  docker_start
+}
+
+docker_status() {
+  if [ -f ${DOCKER_PIDFILE} ] && ps -o cmd $(cat ${DOCKER_PIDFILE}) | grep -q ${BASE} ; then
+    echo "Status of ${BASE}: running"
+  else
+    echo "Status of ${BASE}: stopped"
+  fi
+}
+
+case "$1" in
+  'start')
+    docker_start
+    ;;
+  'stop')
+    docker_stop
+    ;;
+  'restart')
+    docker_restart
+    ;;
+  'status')
+    docker_status
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|status}"
+esac
+
+exit 0
