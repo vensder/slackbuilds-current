@@ -7,3 +7,4 @@ as a non-root user, you must add yourself to the 'docker' group:
 ... and then restart the Docker daemon:
   # /etc/rc.d/rc.docker restart  
 You will have to logoff and login again if you added yourself to the group.
+PATH="$GOROOT/bin:$PATH" ./scripts/build-slackbuild.sh -t alien -d -n -i docker-compose

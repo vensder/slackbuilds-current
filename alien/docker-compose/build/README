@@ -1,0 +1,1 @@
+PATH="$GOROOT/bin:$PATH" ./scripts/build-slackbuild.sh -t alien -d -n -i docker-compose
