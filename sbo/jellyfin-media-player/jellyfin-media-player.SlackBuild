@@ -72,7 +72,21 @@ mkdir -p $TMP $PKG $OUTPUT
 cd $TMP
 rm -rf $PRGNAM-$VERSION
 tar xvf $CWD/$PRGNAM-$VERSION.tar.gz
+# subdir in archive renabed to jellyfin-desktop-1.12.0
+mv jellyfin-desktop-* $PRGNAM-$VERSION
 cd $PRGNAM-$VERSION
+
+# CMake fixes: Remove legacy CMP0026 policy setting
+sed -i -e '/CMP0026/d' \
+       CMakeLists.txt
+
+# Replace LOCATION property with generator expression
+sed -i \
+  -e 's/get_property(TARGET_LOC TARGET ${target} PROPERTY LOCATION)/set(TARGET_LOC "$<TARGET_FILE_DIR:${target}>")/' \
+  -e 's/get_filename_component(TARGET_LOC ${TARGET_LOC} PATH)//' \
+  CMakeModules/utils.cmake
+
+
 chown -R root:root .
 find -L . \
  \( -perm 777 -o -perm 775 -o -perm 750 -o -perm 711 -o -perm 555 \
@@ -90,6 +104,7 @@ cd build
     -DCMAKE_C_FLAGS:STRING="$SLKCFLAGS" \
     -DCMAKE_CXX_FLAGS:STRING="$SLKCFLAGS" \
     -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DLIB_SUFFIX=${LIBDIRSUFFIX} \
     -DOpenGL_GL_PREFERENCE=GLVND \
     -DCMAKE_SKIP_RPATH=1 \
