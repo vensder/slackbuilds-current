@@ -210,7 +210,9 @@ chmod -R u+w,go+r-w,a+rX-st *
 echo Building ...
 
 export GOPATH="$TMP/tmp-$PRGNAM"
-export PATH="$GOPATH/bin:$PATH"
+# export PATH="$GOPATH/bin:$PATH"
+export GOROOT=${GOROOT:-/usr/lib64/go1.27.5/go}
+export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
 export CGO_CFLAGS="${SLKCFLAGS}"
 export CGO_CXXFLAGS="${SLKCFLAGS}"
 export CGO_LDFLAGS="${SLKLDFLAGS}"
