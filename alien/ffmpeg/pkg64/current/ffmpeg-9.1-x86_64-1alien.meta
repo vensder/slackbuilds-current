@@ -1,0 +1,18 @@
+PACKAGE NAME:  ffmpeg-9.1-x86_64-1alien.txz
+PACKAGE MIRROR:  http://taper.alienbase.nl/mirrors/people/alien/restricted_slackbuilds/
+PACKAGE LOCATION:  ./ffmpeg/pkg64/current
+PACKAGE SIZE (compressed):  32204 K
+PACKAGE SIZE (uncompressed):  158410 K
+PACKAGE DESCRIPTION:
+ffmpeg: ffmpeg (software to record, convert and stream audio and video)
+ffmpeg:
+ffmpeg: FFmpeg is a complete solution to record, convert and stream audio and
+ffmpeg: video. It includes libavcodec, the leading audio/video codec library. 
+ffmpeg:
+ffmpeg:
+ffmpeg:
+ffmpeg:
+ffmpeg:
+ffmpeg: ffmpeg home: http://ffmpeg.org/
+ffmpeg:
+
