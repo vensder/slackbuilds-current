@@ -1,0 +1,10 @@
+Dec 31 20:21:32 mod_admin_socket	error	Unable to bind admin socket /var/lib/prosody/prosody.sock: permission denied
+Dec 31 20:21:33 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:33 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:33 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:33 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:44 mod_admin_socket	error	Unable to bind admin socket /var/lib/prosody/prosody.sock: permission denied
+Dec 31 20:21:45 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:45 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:45 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
+Dec 31 20:21:45 datamanager	error	Failed to load cron storage ('/var/lib/prosody/localhost/cron.dat: Permission denied') for user: nil@localhost
