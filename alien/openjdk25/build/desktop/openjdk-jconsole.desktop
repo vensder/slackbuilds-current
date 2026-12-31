@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=OpenJDK Java @VERSION@ Console
+Comment=OpenJDK Java @VERSION@ Monitoring & Management Console
+Exec=@JPATH@jconsole
+Icon=@PRGNAM@
+Terminal=false
+Type=Application
+Keywords=java;console;monitoring
+Categories=Application;System;

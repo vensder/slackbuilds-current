@@ -2084,6 +2084,9 @@ fi
 
 cd $TMP/tmp-$PRGNAM/ffmpeg-${VERSION}
 
+# added to fix the build:
+sed -i 's/VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME/"VK_KHR_portability_subset"/' libavutil/hwcontext_vulkan.c
+
 touch $OUTPUT/patch-${PRGNAM}.log
 # Restore missing function needed by Chromium and qt-webengine:
 cat $SRCDIR/patches/add-av_stream_get_first_dts-for-chromium.patch \

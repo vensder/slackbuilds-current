@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=OpenJDK Java @VERSION@ Shell
+Comment=OpenJDK Java @VERSION@ Shell
+Exec=@JPATH@jshell
+Icon=@PRGNAM@
+Terminal=true
+Type=Application
+Keywords=java;shell
+Categories=Application;System;
